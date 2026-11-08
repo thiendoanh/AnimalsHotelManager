@@ -1,0 +1,41 @@
+# Android / Gradle / Kotlin build artifacts
+*.iml
+.gradle/
+.kotlin/
+.idea/
+local.properties
+app/build/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Release Keystore & Secrets (do not commit private signing keys)
+app/keystore/
+*.jks
+*.keystore
+
+# Node.js Backend dependencies & runtime database
+backend/node_modules/
+backend/pawsin.db
+backend/pawsin.db-shm
+backend/pawsin.db-wal
+
+# Report builder tools, temporary assets & FDT submission packages
+design/report_builder/node_modules/
+NOP_BAI_FDT_*/
+git_push_scripts/
+*.docx
+*.zip
+build_staruml.js
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+*.log
+~$*

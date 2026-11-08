@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_pawsinn_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_pawsinn_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.PawsInn">
+
+        <!-- Splash Screen Launcher -->
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.PawsInn.Splash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".CheckInActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".RoomDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".CheckoutActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".CheckoutSuccessActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".CreateBookingActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".CustomerDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".PetPassportActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".RevenueReportActivity"
+            android:exported="false" />
+
+    </application>
+
+</manifest>
