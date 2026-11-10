@@ -1,0 +1,193 @@
+// =============================================================================
+// PAWSINN PET HOTEL & SPA - DBML (Database Markup Language)
+// Copy-paste to https://dbdiagram.io to generate interactive ERD diagrams
+// =============================================================================
+
+Table employees {
+  employee_id integer [pk, increment]
+  username varchar(50) [unique, not null]
+  password_hash varchar(255) [not null]
+  display_name varchar(100) [not null]
+  role varchar(30) [not null]
+  is_active integer [default: 1]
+}
+
+Table shifts {
+  shift_id integer [pk, increment]
+  employee_id integer [not null, ref: > employees.employee_id]
+  shift_name varchar(100) [not null]
+  branch_name varchar(150) [not null]
+  started_at datetime [not null]
+  ended_at datetime
+  total_revenue bigint [default: 0]
+}
+
+Table customers {
+  customer_id integer [pk, increment]
+  full_name varchar(100) [not null]
+  phone varchar(20) [unique, not null]
+  address text
+  membership_tier varchar(30) [default: 'Mới']
+  loyalty_points integer [default: 0]
+  total_bookings integer [default: 0]
+  notes text
+  created_at datetime [not null]
+}
+
+Table pets {
+  pet_id integer [pk, increment]
+  customer_id integer [not null, ref: > customers.customer_id]
+  pet_name varchar(100) [not null]
+  species varchar(30) [not null]
+  breed varchar(100)
+  age varchar(30)
+  weight_kg decimal(5,2) [default: 0.0]
+  status varchar(50) [default: 'Ngoại trú']
+  current_room_code varchar(20)
+  health_notes text
+  allergy_warning text
+  diet_notes text
+  vaccination_status varchar(50) [default: 'Đủ']
+  temperature varchar(20) [default: '38.5°C']
+  deworming_date varchar(30)
+  doctor_name varchar(100) [default: 'Dr. Lê Văn An']
+}
+
+Table pet_health_records {
+  record_id integer [pk, increment]
+  pet_id integer [not null, ref: > pets.pet_id]
+  record_type varchar(50) [not null]
+  title varchar(150) [not null]
+  detail text
+  recorded_date date [not null]
+  expiration_date date
+  doctor_name varchar(100)
+  is_valid integer [default: 1]
+}
+
+Table rooms {
+  room_id integer [pk, increment]
+  room_code varchar(20) [unique, not null]
+  room_type varchar(100) [not null]
+  price_per_day bigint [not null]
+  status varchar(30) [not null, default: 'AVAILABLE']
+  current_customer_name varchar(100)
+  current_pet_name varchar(100)
+  notice text
+  floor varchar(50) [default: 'Tầng 1 (Khu VIP)']
+  is_active integer [default: 1]
+}
+
+Table services {
+  service_id integer [pk, increment]
+  service_name varchar(150) [unique, not null]
+  category varchar(50) [not null]
+  unit_price bigint [not null]
+  description text
+  is_active integer [default: 1]
+}
+
+Table bookings {
+  booking_id varchar(50) [pk]
+  customer_id integer [ref: > customers.customer_id]
+  customer_name varchar(100) [not null]
+  customer_phone varchar(20)
+  pet_id integer [ref: > pets.pet_id]
+  pet_name varchar(100) [not null]
+  room_id integer [ref: > rooms.room_id]
+  room_code varchar(20) [not null]
+  check_in_date varchar(50) [not null]
+  check_out_date varchar(50) [not null]
+  days_count integer [default: 1]
+  nights_count integer [default: 1]
+  room_price_snapshot bigint [not null]
+  room_total bigint [not null]
+  service_total bigint [default: 0]
+  grand_total bigint [not null]
+  status varchar(30) [not null, default: 'RESERVED']
+  created_at datetime [not null]
+}
+
+Table booking_services {
+  booking_service_id integer [pk, increment]
+  booking_id varchar(50) [not null, ref: > bookings.booking_id]
+  service_id integer [ref: > services.service_id]
+  service_name varchar(150) [not null]
+  quantity integer [default: 1]
+  unit_price_snapshot bigint [not null]
+  total_price bigint [not null]
+  status varchar(30) [default: 'COMPLETED']
+}
+
+Table care_plan_items {
+  care_plan_item_id integer [pk, increment]
+  booking_id varchar(50) [not null, ref: > bookings.booking_id]
+  title varchar(150) [not null]
+  note text
+  scheduled_time varchar(30) [not null]
+  status varchar(30) [not null, default: 'PENDING']
+  performed_by varchar(100)
+}
+
+Table care_logs {
+  log_id integer [pk, increment]
+  booking_id varchar(50) [ref: > bookings.booking_id]
+  employee_id integer [ref: > employees.employee_id]
+  care_plan_item_id integer [ref: > care_plan_items.care_plan_item_id]
+  title varchar(150) [not null]
+  description text
+  time varchar(30) [not null]
+  is_completed integer [default: 1]
+  recorded_at datetime [not null]
+}
+
+Table invoices {
+  invoice_id integer [pk, increment]
+  booking_id varchar(50) [unique, not null, ref: - bookings.booking_id]
+  invoice_code varchar(50) [unique, not null]
+  customer_name varchar(100) [not null]
+  pet_name varchar(100) [not null]
+  room_code varchar(20) [not null]
+  billed_days integer [default: 1]
+  room_total bigint [not null]
+  service_total bigint [default: 0]
+  discount_amount bigint [default: 0]
+  grand_total bigint [not null]
+  payment_method varchar(50) [not null]
+  issued_by varchar(100) [not null]
+  paid_at datetime [not null]
+}
+
+Table inventory_items {
+  item_id integer [pk, increment]
+  item_name varchar(150) [not null]
+  category varchar(50) [not null]
+  spec varchar(100)
+  price bigint [default: 0]
+  stock integer [not null]
+  unit varchar(30) [not null]
+  min_threshold integer [default: 5]
+  is_warning integer [default: 0]
+  warning_text text
+}
+
+Table inventory_transactions {
+  transaction_id integer [pk, increment]
+  item_id integer [not null, ref: > inventory_items.item_id]
+  employee_id integer [ref: > employees.employee_id]
+  transaction_type varchar(30) [not null]
+  quantity integer [not null]
+  reason text
+  recorded_at datetime [not null]
+}
+
+Table room_cleaning_logs {
+  cleaning_id integer [pk, increment]
+  room_id integer [not null, ref: > rooms.room_id]
+  room_code varchar(20) [not null]
+  employee_id integer [ref: > employees.employee_id]
+  employee_name varchar(100)
+  started_at datetime [not null]
+  finished_at datetime
+  notes text
+}
