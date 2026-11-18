@@ -1,0 +1,23 @@
+{
+  "name": "pawsin-backend",
+  "version": "1.0.0",
+  "description": "PawsInn Pet Hotel & Spa Management Backend REST API Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "pawsin",
+    "pet-hotel",
+    "android",
+    "rest-api"
+  ],
+  "author": "Nhom 13 - UTE Da Nang",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}
+
