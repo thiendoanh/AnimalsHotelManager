@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PawsInn Backend & API Dashboard - Nhóm 13</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #FF6B00;
+      --primary-dark: #E65100;
+    }
+    body {
+      background-color: #FFF8F3;
+    }
+    .bg-primary { background-color: var(--primary); }
+    .text-primary { color: var(--primary); }
+    .border-primary { border-color: var(--primary); }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-white text-orange-600 flex items-center justify-center shadow-md">
+          <i class="fa-solid fa-paw text-xl"></i>
+        </div>
+        <div>
+          <span class="text-xl font-extrabold tracking-tight text-white">PawsInn<span class="text-amber-200">.</span></span>
+          <span class="text-xs bg-white/20 text-white border border-white/30 px-2.5 py-0.5 rounded-full font-semibold ml-2">REST API & SQLite</span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="text-right hidden sm:block">
+          <div class="text-sm font-bold text-white">Hoàng Minh (Lễ tân)</div>
+          <div class="text-xs text-orange-100">Ca Sáng • PawsInn Thảo Điền</div>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-white text-orange-600 flex items-center justify-center font-extrabold shadow">
+          HM
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    
+    <!-- Hero / Status Banner with Real Boutique Photo -->
+    <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-6 text-white shadow-xl border border-slate-700 flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="flex items-center gap-5">
+        <img src="/images/img_hero_pawsinn.jpg" alt="PawsInn Hotel" class="w-40 h-24 rounded-2xl object-cover border-2 border-orange-400 shadow-lg hidden sm:block">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-300 text-xs font-bold mb-2">
+            <i class="fa-solid fa-bolt"></i> ĐỒNG BỘ THỜI GIAN THỰC VỚI ANDROID APP
+          </div>
+          <h1 class="text-2xl font-extrabold">Hệ Thống Quản Lý Khách Sạn & Spa Thú Cưng PawsInn</h1>
+          <p class="text-slate-300 text-sm mt-1">Đồ án Nhóm 13 — Cơ sở dữ liệu 15 bảng chuẩn 3NF & Giao dịch Atomic Transaction</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span> Server Online :5000
+        </span>
+        <button onclick="refreshAll()" class="px-4 py-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white rounded-xl text-sm font-bold shadow-md transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrows-rotate"></i> Làm mới dữ liệu
+        </button>
+      </div>
+    </div>
+
+    <!-- Colorful Quick Stats Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="bg-gradient-to-br from-orange-500 to-amber-600 p-5 rounded-2xl text-white shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-orange-100 uppercase tracking-wider">Phòng Có Khách</span>
+          <span class="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center text-base"><i class="fa-solid fa-paw"></i></span>
+        </div>
+        <div class="mt-3 text-3xl font-extrabold" id="stat-occupied">-</div>
+        <span class="text-xs text-orange-100 font-semibold mt-1 inline-block" id="stat-occupied-sub">● Đang lưu trú</span>
+      </div>
+
+      <div class="bg-gradient-to-br from-emerald-500 to-teal-600 p-5 rounded-2xl text-white shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-100 uppercase tracking-wider">Phòng Sẵn Sàng</span>
+          <span class="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center text-base"><i class="fa-solid fa-circle-check"></i></span>
+        </div>
+        <div class="mt-3 text-3xl font-extrabold" id="stat-available">-</div>
+        <span class="text-xs text-emerald-100 font-semibold mt-1 inline-block">✔ Đã vệ sinh khử trùng</span>
+      </div>
+
+      <div class="bg-gradient-to-br from-amber-500 to-yellow-600 p-5 rounded-2xl text-white shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-100 uppercase tracking-wider">Phòng Chờ Dọn</span>
+          <span class="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center text-base"><i class="fa-solid fa-broom"></i></span>
+        </div>
+        <div class="mt-3 text-3xl font-extrabold" id="stat-cleaning">-</div>
+        <span class="text-xs text-amber-100 font-semibold mt-1 inline-block">🧹 Cần khử trùng tia UV</span>
+      </div>
+
+      <div class="bg-gradient-to-br from-indigo-600 to-blue-700 p-5 rounded-2xl text-white shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-indigo-100 uppercase tracking-wider">Doanh Thu Luỹ Kế</span>
+          <span class="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center text-base"><i class="fa-solid fa-sack-dollar"></i></span>
+        </div>
+        <div class="mt-3 text-2xl font-extrabold" id="stat-revenue">-</div>
+        <span class="text-xs text-indigo-100 font-semibold mt-1 inline-block" id="stat-occupancy">Tỷ lệ lấp đầy: -</span>
+      </div>
+    </div>
+
+    <!-- Section: Room Grid (Sơ Đồ Phòng Theo Thời Gian Thực) -->
+    <div class="bg-white rounded-2xl border-2 border-orange-200 shadow-md p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-orange-100">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center"><i class="fa-solid fa-door-open"></i></span>
+            Sơ Đồ Phòng Trực Tuyến (Tầng 1 - Khu VIP)
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">Mỗi trạng thái phòng được phân biệt màu sắc rõ ràng: Xanh Ngọc (Trống) • Cam Ấm (Có khách) • Vàng (Chờ dọn)</p>
+        </div>
+        <button onclick="openCheckInModal()" class="px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-xl text-sm font-bold shadow-md transition flex items-center gap-2">
+          <i class="fa-solid fa-plus-circle"></i> Nhận Phòng Mới (Check-In)
+        </button>
+      </div>
+
+      <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Room cards will be rendered here by JS -->
+      </div>
+    </div>
+
+    <!-- Section: Care Passport Live Activity & Inventory -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      
+      <!-- Smart Care Passport (P103 Milo) -->
+      <div class="bg-white rounded-2xl border-2 border-orange-200 shadow-md p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between pb-3 border-b border-orange-100">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center text-sm"><i class="fa-solid fa-id-card-clip"></i></span>
+                Smart Care Passport (Bé Milo - P103)
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Bấm vào ô tích để cập nhật trạng thái chăm sóc trong SQLite</p>
+            </div>
+            <span class="px-3 py-1 bg-red-100 border border-red-300 text-red-700 text-xs font-bold rounded-full flex items-center gap-1">
+              <i class="fa-solid fa-triangle-exclamation"></i> Dị ứng thịt bò
+            </span>
+          </div>
+
+          <div id="care-items-list" class="mt-4 space-y-2.5">
+            <!-- Care plan items loaded dynamically -->
+          </div>
+        </div>
+
+        <div class="mt-6 p-3.5 rounded-xl bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 flex items-center justify-between text-xs">
+          <span class="text-slate-700 font-semibold"><i class="fa-solid fa-heart-pulse text-red-500 mr-1"></i> Thân nhiệt: 38.6°C • Cân nặng: 12.4 kg</span>
+          <span class="text-orange-700 font-bold">👨‍⚕️ Dr. Lê Văn An</span>
+        </div>
+      </div>
+
+      <!-- Inventory Warnings & Quick Adjust -->
+      <div class="bg-white rounded-2xl border-2 border-orange-200 shadow-md p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between pb-3 border-b border-orange-100">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center text-sm"><i class="fa-solid fa-boxes-stacked"></i></span>
+                Kho Hàng & Vật Tư Lưu Trú
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Tự động bật cảnh báo đỏ khi tồn kho ≤ 5 đơn vị</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold">Real-time Stock</span>
+          </div>
+
+          <div id="inventory-list" class="mt-4 space-y-2.5">
+            <!-- Inventory items loaded dynamically -->
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-orange-100 text-xs text-slate-500 text-right">
+          Giao dịch xuất nhập được ghi tự động vào bảng <code class="text-orange-600 font-bold">inventory_transactions</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section: Invoices & Recent Transactions -->
+    <div class="bg-white rounded-2xl border-2 border-orange-200 shadow-md p-6">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-orange-100">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-receipt"></i></span>
+            Danh Sách Hóa Đơn Đã Thanh Toán (Invoices)
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Được sinh tự động khi bấm Check-out trên App hoặc Web</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm text-slate-700">
+          <thead class="bg-orange-50 text-orange-900 text-xs uppercase font-bold border-b border-orange-200">
+            <tr>
+              <th class="px-4 py-3">Mã Hóa Đơn</th>
+              <th class="px-4 py-3">Khách Hàng</th>
+              <th class="px-4 py-3">Bé Thú Cưng</th>
+              <th class="px-4 py-3">Phòng</th>
+              <th class="px-4 py-3">Tiền Phòng</th>
+              <th class="px-4 py-3">Dịch Vụ</th>
+              <th class="px-4 py-3 font-extrabold text-orange-600">Tổng Cộng</th>
+              <th class="px-4 py-3">Hình Thức</th>
+              <th class="px-4 py-3">Thời Gian</th>
+            </tr>
+          </thead>
+          <tbody id="invoices-tbody" class="divide-y divide-orange-100">
+            <!-- Invoices rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Interactive API Tester Section -->
+    <div class="bg-slate-900 text-slate-100 rounded-2xl p-6 shadow-xl border border-slate-700">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-terminal text-orange-400"></i> REST API Interactive Console
+          </h3>
+          <p class="text-xs text-slate-400">Kiểm tra trực tiếp phản hồi JSON của các endpoint</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="testApi('/api/rooms')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-orange-500/30 rounded-lg text-xs text-orange-400 font-mono font-bold">GET /api/rooms</button>
+          <button onclick="testApi('/api/customers')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 rounded-lg text-xs text-emerald-400 font-mono font-bold">GET /api/customers</button>
+          <button onclick="testApi('/api/pets')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-cyan-500/30 rounded-lg text-xs text-cyan-400 font-mono font-bold">GET /api/pets</button>
+          <button onclick="testApi('/api/reports/revenue')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-amber-500/30 rounded-lg text-xs text-amber-400 font-mono font-bold">GET /api/reports/revenue</button>
+        </div>
+      </div>
+      <pre id="api-output" class="mt-4 bg-slate-950 p-4 rounded-xl text-xs font-mono text-emerald-400 overflow-x-auto max-h-64">// Bấm nút ở trên để xem phản hồi JSON của server...</pre>
+    </div>
+
+  </main>
+
+  <!-- Modal Quick Check-In -->
+  <div id="checkin-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border-2 border-orange-300 max-w-md w-full p-6 animate-scale">
+      <div class="flex items-center justify-between pb-3 border-b border-orange-100">
+        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-file-signature text-orange-500"></i> Nhận Phòng Nhanh (Check-In)
+        </h3>
+        <button onclick="closeCheckInModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form id="checkin-form" onsubmit="submitCheckIn(event)" class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Chọn Phòng Trống</label>
+          <select id="modal-room-code" required class="w-full px-3 py-2.5 bg-orange-50/50 border border-orange-200 rounded-xl text-sm font-semibold focus:outline-none focus:border-orange-500">
+            <option value="P101">P101 (Deluxe Cat - 200k/ngày)</option>
+            <option value="P102">P102 (Standard Dog - 200k/ngày)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tên Bé Thú Cưng</label>
+          <input type="text" id="modal-pet-name" required placeholder="VD: Lucky, Bơ, Cún..." class="w-full px-3 py-2.5 bg-orange-50/50 border border-orange-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Họ Tên Khách Hàng</label>
+          <input type="text" id="modal-customer-name" required placeholder="VD: Mai Phương, Nguyễn Văn A..." class="w-full px-3 py-2.5 bg-orange-50/50 border border-orange-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Số Điện Thoại Liên Hệ</label>
+          <input type="text" id="modal-customer-phone" required placeholder="VD: 0912 345 678" class="w-full px-3 py-2.5 bg-orange-50/50 border border-orange-200 rounded-xl text-sm focus:outline-none focus:border-orange-500">
+        </div>
+
+        <div class="pt-3 flex gap-3">
+          <button type="button" onclick="closeCheckInModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-600 hover:bg-slate-50">Hủy</button>
+          <button type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-sm font-bold shadow">Xác Nhận Check-In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    async function loadStatsAndRooms() {
+      const res = await fetch('/api/rooms');
+      const data = await res.json();
+      
+      document.getElementById('stat-occupied').innerText = data.stats.occupied + ' phòng';
+      document.getElementById('stat-available').innerText = data.stats.available + ' phòng';
+      document.getElementById('stat-cleaning').innerText = data.stats.cleaning + ' phòng';
+
+      const grid = document.getElementById('rooms-grid');
+      grid.innerHTML = '';
+
+      const selectModal = document.getElementById('modal-room-code');
+      selectModal.innerHTML = '';
+
+      data.rooms.forEach(r => {
+        if (r.status === 'AVAILABLE') {
+          const opt = document.createElement('option');
+          opt.value = r.room_code;
+          opt.innerText = `${r.room_code} (${r.room_type} - ${r.price_per_day.toLocaleString()} đ/ngày)`;
+          selectModal.appendChild(opt);
+        }
+
+        let badgeClass = 'bg-emerald-500 text-white font-bold';
+        let statusText = '● TRỐNG';
+        let cardClass = 'border-2 border-emerald-400 bg-emerald-50/70';
+        let innerBoxClass = 'bg-emerald-100/80 border-emerald-200';
+        let actionBtn = '';
+
+        if (r.status === 'OCCUPIED') {
+          badgeClass = 'bg-orange-500 text-white font-bold';
+          statusText = '● CÓ KHÁCH';
+          cardClass = 'border-2 border-orange-400 bg-orange-50/80';
+          innerBoxClass = 'bg-orange-100/80 border-orange-200';
+          actionBtn = `
+            <button onclick="handleCheckOut('${r.current_booking_id || ''}')" class="w-full mt-3 py-2.5 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-receipt"></i> Check-Out & Thanh Toán
+            </button>
+          `;
+        } else if (r.status === 'CLEANING') {
+          badgeClass = 'bg-amber-500 text-white font-bold';
+          statusText = '● CHỜ DỌN';
+          cardClass = 'border-2 border-amber-400 bg-amber-50/80';
+          innerBoxClass = 'bg-amber-100/80 border-amber-200';
+          actionBtn = `
+            <button onclick="handleCleanRoom('${r.room_code}')" class="w-full mt-3 py-2.5 bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-broom"></i> ✔ Đánh Dấu Đã Dọn Sạch
+            </button>
+          `;
+        } else {
+          actionBtn = `
+            <button onclick="quickCheckInForRoom('${r.room_code}')" class="w-full mt-3 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-user-plus"></i> + Nhận Phòng Ngay
+            </button>
+          `;
+        }
+
+        const roomImg = (r.room_type.toLowerCase().includes('cat') || r.room_code === 'P101' || r.room_code === 'P104') ? '/images/img_room_cat.jpg' : '/images/img_room_dog.jpg';
+        const petNameLower = (r.current_pet_name || '').toLowerCase();
+        const petImg = petNameLower.includes('mimi') ? '/images/img_pet_mimi.jpg' : petNameLower.includes('bơ') ? '/images/img_pet_bo.jpg' : petNameLower.includes('lu') ? '/images/img_pet_lu.jpg' : '/images/img_pet_milo.jpg';
+
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl ${cardClass} shadow-sm flex flex-col justify-between transition hover:shadow-md`;
+        card.innerHTML = `
+          <div>
+            <div class="relative h-28 rounded-xl overflow-hidden mb-3 border border-white shadow-sm">
+              <img src="${roomImg}" alt="${r.room_code}" class="w-full h-full object-cover">
+              <span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-lg bg-white/95 text-slate-900 text-xs font-extrabold shadow">${r.room_code}</span>
+              <span class="absolute top-2 right-2 text-[10px] px-2.5 py-0.5 rounded-full ${badgeClass} shadow">${statusText}</span>
+              <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/75 text-white text-[10px] font-bold">${r.price_per_day.toLocaleString()} đ/ngày</span>
+            </div>
+            <div class="text-xs font-bold text-slate-700">${r.room_type}</div>
+            
+            <div class="mt-2.5 p-2.5 rounded-xl border ${innerBoxClass} text-xs space-y-1">
+              ${r.status === 'OCCUPIED' ? `
+                <div class="flex items-center gap-2.5">
+                  <img src="${petImg}" alt="${r.current_pet_name}" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow">
+                  <div>
+                    <div class="font-extrabold text-orange-700 text-sm">Bé ${r.current_pet_name}</div>
+                    <div class="text-slate-700 font-semibold text-[11px]">👤 ${r.current_customer_name}</div>
+                    <div class="text-[10px] text-orange-600 font-bold">⏱ ${r.notice || 'Đang lưu trú'}</div>
+                  </div>
+                </div>
+              ` : r.status === 'CLEANING' ? `
+                <div class="text-amber-800 font-bold">🧹 Cần dọn dẹp & khử trùng tia UV</div>
+              ` : `
+                <div class="text-emerald-800 font-bold">✔ ${r.notice || 'Đã khử trùng & sạch'}</div>
+              `}
+            </div>
+          </div>
+          ${actionBtn}
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function loadRevenue() {
+      const res = await fetch('/api/reports/revenue');
+      const data = await res.json();
+      document.getElementById('stat-revenue').innerText = data.total_revenue_formatted;
+      document.getElementById('stat-occupancy').innerText = `Lấp đầy: ${data.occupancy_rate} • ${data.invoice_count} hóa đơn`;
+    }
+
+    async function loadCarePassport() {
+      const bookingId = encodeURIComponent('#BK-20261011-P103');
+      const res = await fetch(`/api/care-plans/${bookingId}`);
+      const items = await res.json();
+      const list = document.getElementById('care-items-list');
+      list.innerHTML = '';
+
+      items.forEach(it => {
+        const isDone = it.status === 'COMPLETED';
+        const itemEl = document.createElement('div');
+        itemEl.className = `p-3 rounded-xl border ${isDone ? 'bg-emerald-50 border-emerald-200' : 'bg-orange-50/70 border-orange-200'} flex items-center justify-between gap-3`;
+        itemEl.innerHTML = `
+          <div class="flex items-start gap-3">
+            <button onclick="toggleCareItem(${it.care_plan_item_id}, '${isDone ? 'PENDING' : 'COMPLETED'}')" class="mt-0.5 w-6 h-6 rounded-lg border-2 ${isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white border-orange-400 text-transparent'} flex items-center justify-center text-xs shadow-sm">
+              <i class="fa-solid fa-check"></i>
+            </button>
+            <div>
+              <div class="text-sm font-bold ${isDone ? 'text-emerald-800' : 'text-slate-900'}">${it.title}</div>
+              <div class="text-xs ${isDone ? 'text-emerald-600' : 'text-slate-600'}">${it.note || ''}</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${isDone ? 'bg-emerald-200/70 text-emerald-800' : 'bg-orange-200/70 text-orange-800'}">${it.scheduled_time}</span>
+        `;
+        list.appendChild(itemEl);
+      });
+    }
+
+    async function loadInventory() {
+      const res = await fetch('/api/inventory');
+      const items = await res.json();
+      const list = document.getElementById('inventory-list');
+      list.innerHTML = '';
+
+      items.forEach(it => {
+        const lowerName = (it.item_name + ' ' + it.category).toLowerCase();
+        const prodImg = lowerName.includes('tắm') || lowerName.includes('sos') ? '/images/img_prod_shampoo.jpg' : lowerName.includes('pate') || lowerName.includes('ciao') ? '/images/img_prod_pate.jpg' : lowerName.includes('cát') || lowerName.includes('tofu') ? '/images/img_prod_litter.jpg' : '/images/img_prod_food.jpg';
+        const itemEl = document.createElement('div');
+        itemEl.className = `p-3 rounded-xl border ${it.is_warning ? 'bg-red-50 border-red-300' : 'bg-slate-50 border-slate-200'} flex items-center justify-between gap-3 text-xs`;
+        itemEl.innerHTML = `
+          <div class="flex items-center gap-3">
+            <img src="${prodImg}" alt="${it.item_name}" class="w-11 h-11 rounded-xl object-cover border border-white shadow-sm">
+            <div>
+              <div class="font-bold ${it.is_warning ? 'text-red-800' : 'text-slate-800'} flex items-center gap-1.5 text-sm">
+                ${it.item_name}
+                ${it.is_warning ? '<span class="px-2 py-0.5 rounded-full text-[10px] bg-red-600 text-white font-bold">⚠ Sắp hết</span>' : ''}
+              </div>
+              <div class="${it.is_warning ? 'text-red-600 font-medium' : 'text-slate-500'} text-[11px] mt-0.5">${it.spec || ''}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="adjustInventory(${it.item_id}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold shadow-sm">-</button>
+            <span class="px-2.5 py-1 rounded-lg font-mono font-extrabold ${it.is_warning ? 'bg-red-200 text-red-800' : 'bg-emerald-100 text-emerald-800'} min-w-[60px] text-center">${it.stock} ${it.unit}</span>
+            <button onclick="adjustInventory(${it.item_id}, 1)" class="w-7 h-7 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-bold shadow-sm">+</button>
+          </div>
+        `;
+        list.appendChild(itemEl);
+      });
+    }
+
+    async function loadInvoices() {
+      const res = await fetch('/api/invoices');
+      const invoices = await res.json();
+      const tbody = document.getElementById('invoices-tbody');
+      tbody.innerHTML = '';
+
+      if (invoices.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-6 text-xs text-slate-400">Chưa có hóa đơn thanh toán nào trong ca trực</td></tr>';
+        return;
+      }
+
+      invoices.forEach(inv => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-orange-50/50 transition';
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-mono font-bold text-slate-900">${inv.invoice_code}</td>
+          <td class="px-4 py-3 font-semibold">${inv.customer_name}</td>
+          <td class="px-4 py-3 font-bold text-orange-600">🐾 ${inv.pet_name}</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-800 font-mono font-bold text-xs">${inv.room_code}</span></td>
+          <td class="px-4 py-3 font-mono">${inv.room_total.toLocaleString()} đ</td>
+          <td class="px-4 py-3 font-mono">${inv.service_total.toLocaleString()} đ</td>
+          <td class="px-4 py-3 font-mono font-extrabold text-orange-600">${inv.grand_total.toLocaleString()} đ</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">${inv.payment_method}</span></td>
+          <td class="px-4 py-3 text-xs text-slate-500">${inv.paid_at}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function handleCheckOut(bookingId) {
+      if (!bookingId || bookingId === 'null') {
+        alert('Không tìm thấy mã đặt phòng đang hoạt động cho phòng này!');
+        return;
+      }
+      if (!confirm(`Xác nhận thanh toán và trả phòng cho đơn ${bookingId}?`)) return;
+
+      const res = await fetch('/api/bookings/check-out', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking_id: bookingId, payment_method: 'VietQR' })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(data.message);
+        refreshAll();
+      } else {
+        alert('Lỗi: ' + data.error);
+      }
+    }
+
+    async function handleCleanRoom(roomCode) {
+      const res = await fetch(`/api/rooms/${roomCode}/clean`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ employee_name: 'Hoàng Minh', notes: 'Khử trùng UV và dọn nệm sạch sẽ' })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(data.message);
+        refreshAll();
+      } else {
+        alert('Lỗi: ' + data.error);
+      }
+    }
+
+    async function toggleCareItem(itemId, newStatus) {
+      await fetch(`/api/care-plans/items/${itemId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus, performed_by: 'Hoàng Minh' })
+      });
+      loadCarePassport();
+    }
+
+    async function adjustInventory(itemId, diff) {
+      await fetch(`/api/inventory/${itemId}/stock`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adjustment: diff, reason: 'Điều chỉnh nhanh trên Dashboard' })
+      });
+      loadInventory();
+    }
+
+    function openCheckInModal() {
+      document.getElementById('checkin-modal').classList.remove('hidden');
+    }
+
+    function closeCheckInModal() {
+      document.getElementById('checkin-modal').classList.add('hidden');
+    }
+
+    function quickCheckInForRoom(roomCode) {
+      document.getElementById('modal-room-code').value = roomCode;
+      openCheckInModal();
+    }
+
+    async function submitCheckIn(e) {
+      e.preventDefault();
+      const room_code = document.getElementById('modal-room-code').value;
+      const pet_name = document.getElementById('modal-pet-name').value;
+      const customer_name = document.getElementById('modal-customer-name').value;
+      const customer_phone = document.getElementById('modal-customer-phone').value;
+
+      const res = await fetch('/api/bookings/check-in', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ room_code, pet_name, customer_name, customer_phone })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        alert(data.message);
+        closeCheckInModal();
+        refreshAll();
+      } else {
+        alert('Lỗi: ' + data.error);
+      }
+    }
+
+    async function testApi(endpoint) {
+      const output = document.getElementById('api-output');
+      output.innerText = `Fetching ${endpoint}...`;
+      try {
+        const res = await fetch(endpoint);
+        const data = await res.json();
+        output.innerText = JSON.stringify(data, null, 2);
+      } catch (err) {
+        output.innerText = 'Error: ' + err.message;
+      }
+    }
+
+    function refreshAll() {
+      loadStatsAndRooms();
+      loadRevenue();
+      loadCarePassport();
+      loadInventory();
+      loadInvoices();
+    }
+
+    // Initial load
+    refreshAll();
+  </script>
+</body>
+</html>
