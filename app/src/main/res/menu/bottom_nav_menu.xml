@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/navigation_rooms"
+        android:icon="@drawable/ic_paw"
+        android:title="@string/nav_rooms" />
+    <item
+        android:id="@+id/navigation_schedule"
+        android:icon="@drawable/ic_calendar"
+        android:title="@string/nav_schedule" />
+    <item
+        android:id="@+id/navigation_customers"
+        android:icon="@drawable/ic_users"
+        android:title="@string/nav_customers" />
+    <item
+        android:id="@+id/navigation_pets"
+        android:icon="@drawable/ic_spa"
+        android:title="@string/nav_pets" />
+    <item
+        android:id="@+id/navigation_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/nav_settings" />
+</menu>
+

@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">PawsInn</string>
+    <string name="app_subtitle">Pet Hotel &amp; Spa Management</string>
+    <string name="pos_version">POS v2.5 Final</string>
+    <string name="splash_desc">Hệ thống đặt phòng, check-in và chăm sóc thú cưng chuyên nghiệp</string>
+    <string name="start_shift">Bắt đầu ca trực</string>
+    <string name="copyright">Bản quyền © 2026 PawsInn Co. • Nhóm 13 UTE</string>
+
+    <!-- Login -->
+    <string name="login_title">Đăng Nhập Ca Trực</string>
+    <string name="login_desc">Vui lòng nhập thông tin nhân viên lễ tân</string>
+    <string name="shift_morning">Ca Sáng (07:00 - 15:00)</string>
+    <string name="shift_evening">Ca Tối</string>
+    <string name="employee_id_label">Mã nhân viên / Tên</string>
+    <string name="password_label">Mật khẩu ca trực</string>
+    <string name="branch_label">Chi nhánh</string>
+    <string name="branch_default">PawsInn Quận 1 – Cơ sở Thảo Điền</string>
+    <string name="remember_account">Ghi nhớ tài khoản trên POS này</string>
+    <string name="enter_shift_now">Vào Ca Trực Ngay</string>
+    <string name="or_scan_card">Hoặc mở ca nhanh bằng thẻ nhân viên</string>
+    <string name="scan_nfc_qr">Quét thẻ NFC / QR Code</string>
+
+    <!-- Bottom Nav -->
+    <string name="nav_rooms">Sơ đồ</string>
+    <string name="nav_schedule">Lịch hẹn</string>
+    <string name="nav_customers">Khách hàng</string>
+    <string name="nav_pets">Thú cưng</string>
+    <string name="nav_settings">Cài đặt</string>
+</resources>
+

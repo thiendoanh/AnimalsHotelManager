@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Primary Colors -->
+    <color name="primary">#FF6B00</color>
+    <color name="primary_variant">#E05600</color>
+    <color name="primary_light">#FFE8D6</color>
+    <color name="primary_light_subtle">#FFF5EC</color>
+    <color name="primary_gradient_start">#FF7A00</color>
+    <color name="primary_gradient_end">#EA580C</color>
+
+    <!-- Secondary & Accents -->
+    <color name="accent_gold">#F59E0B</color>
+    <color name="accent_gold_light">#FEF3C7</color>
+    <color name="accent_gold_dark">#B45309</color>
+
+    <!-- Status Colors -->
+    <color name="status_green">#10B981</color>
+    <color name="status_green_light">#D1FAE5</color>
+    <color name="status_green_card">#ECFDF5</color>
+    <color name="status_green_dark">#047857</color>
+
+    <color name="status_orange">#F97316</color>
+    <color name="status_orange_light">#FFEDD5</color>
+    <color name="status_orange_card">#FFF7ED</color>
+    <color name="status_orange_dark">#C2410C</color>
+
+    <color name="status_red">#EF4444</color>
+    <color name="status_red_light">#FEE2E2</color>
+    <color name="status_red_card">#FEF2F2</color>
+    <color name="status_red_dark">#B91C1C</color>
+
+    <color name="status_blue">#3B82F6</color>
+    <color name="status_blue_light">#DBEAFE</color>
+    <color name="status_blue_dark">#1D4ED8</color>
+
+    <color name="status_purple">#8B5CF6</color>
+    <color name="status_purple_light">#EDE9FE</color>
+    <color name="status_purple_dark">#6D28D9</color>
+
+    <!-- Warm Surfaces & Neutrals -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="background">#FFF8F3</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_warm">#FFF2E6</color>
+    <color name="text_primary">#1E293B</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_muted">#94A3B8</color>
+    <color name="border">#F3D5C0</color>
+    <color name="border_light">#FCEADE</color>
+    <color name="divider">#F1DEC9</color>
+
+    <!-- Card Backgrounds -->
+    <color name="card_background">#FFFFFF</color>
+    <color name="dark_button">#1E293B</color>
+</resources>
