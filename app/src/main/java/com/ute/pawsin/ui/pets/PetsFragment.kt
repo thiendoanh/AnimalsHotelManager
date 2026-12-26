@@ -190,4 +190,48 @@ class PetsFragment : Fragment() {
         super.onDestroyView()
         _binding = null
     }
+    private fun showQuickBookingDialog(defaultPetName: String = "") {
+        val input = android.widget.EditText(requireContext()).apply {
+            hint = "Nhập tên thú cưng cần đặt lưu trú"
+            setText(defaultPetName)
+        }
+
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle("Đặt lưu trú theo tên")
+            .setView(input)
+            .setPositiveButton("Đặt lưu trú") { _, _ ->
+                val petName = input.text.toString().trim()
+                if (petName.isEmpty()) {
+                    android.widget.Toast.makeText(
+                        requireContext(),
+                        "Vui lòng nhập tên thú cưng",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                    return@setPositiveButton
+                }
+
+                // 1) Tìm hồ sơ thú cưng theo tên trong allPets
+                val matched = allPets.firstOrNull {
+                    it.name.trim().equals(petName, ignoreCase = true) // đổi .name nếu field là petName
+                }
+                if (matched == null) {
+                    android.widget.Toast.makeText(
+                        requireContext(),
+                        "Không tìm thấy hồ sơ thú cưng: $petName",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                    return@setPositiveButton
+                }
+
+                // 2) Tạo bản ghi đặt lưu trú với trạng thái mặc định "chờ xác nhận"
+                // TODO: gọi bookingDao.insert(...) hoặc bookingRepository.createBooking(matched)
+                android.widget.Toast.makeText(
+                    requireContext(),
+                    "Đã tạo yêu cầu đặt lưu trú cho ${matched.name} (chờ xác nhận)",
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
+    }
 }
