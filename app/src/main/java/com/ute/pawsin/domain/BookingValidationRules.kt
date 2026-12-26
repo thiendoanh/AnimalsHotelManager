@@ -5,6 +5,28 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 object BookingValidationRules {
+    fun isValidOwnerName(name: String): Boolean {
+        val clean = name.trim()
+        return clean.length in 2..50
+    }
+
+    fun isValidPetName(name: String): Boolean {
+        val clean = name.trim()
+        return clean.length in 1..40
+    }
+
+    fun isValidStayDays(days: Int): Boolean {
+        return days in 1..30
+    }
+
+    fun isValidVietnamesePhone(phone: String): Boolean {
+        val digits = phone.replace(Regex("[^0-9]"), "")
+
+        return digits.length in 9..11 && digits.startsWith("0")
+    }
+    fun isValidPetWeight(weightKg: Double?): Boolean {
+        return weightKg != null && weightKg in 0.1..100.0
+    }
 
     fun isValidVietnamesePhone(phone: String): Boolean {
         val digits = phone.replace(Regex("[^0-9]"), "")
