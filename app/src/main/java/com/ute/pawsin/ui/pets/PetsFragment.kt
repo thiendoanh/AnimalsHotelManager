@@ -27,6 +27,7 @@ class PetsFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var currentList = mutableListOf<Pet>()
+    private var allPets: List<Pet> = emptyList()
     private lateinit var adapter: PetAdapter
     private var selectedFilterMode: String = "ALL"
 
@@ -53,7 +54,20 @@ class PetsFragment : Fragment() {
         setupFilterCards()
         applyPetFilters()
 
-        binding.etPetSearch.doAfterTextChanged { applyPetFilters() }
+        binding.etPetSearch.doAfterTextChanged { editable ->
+            val text = editable?.toString().orEmpty()
+            binding.btnClearPetSearch.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+            applyPetFilters()
+        }
+
+        binding.btnClearPetSearch.setOnClickListener {
+            binding.etPetSearch.text?.clear()
+        }
+
+        binding.btnBookByName.setOnClickListener {
+            val currentQuery = binding.etPetSearch.text?.toString()?.trim().orEmpty()
+            showQuickBookingDialog(currentQuery)
+        }
 
         binding.fabAddPet.setOnClickListener {
             showAddPetDialog()
@@ -159,7 +173,7 @@ class PetsFragment : Fragment() {
 
     private fun applyPetFilters() {
         val repo = PawsInnRepository.getInstance(requireContext())
-        val allPets = repo.petDao.getAllPets()
+        allPets = repo.petDao.getAllPets()
         val stayingCount = allPets.count { it.status.contains("Đang lưu trú", true) }
         binding.tvPetsHeaderCount.text = "${allPets.size} hồ sơ thú cưng • $stayingCount bé đang lưu trú"
 
@@ -167,9 +181,9 @@ class PetsFragment : Fragment() {
 
         val filtered = allPets.filter { pet ->
             val matchesSearch = query.isEmpty() ||
-                pet.name.lowercase().contains(query) ||
-                pet.breed.lowercase().contains(query) ||
-                pet.customerName.lowercase().contains(query)
+                    pet.name.lowercase().contains(query) ||
+                    pet.breed.lowercase().contains(query) ||
+                    pet.customerName.lowercase().contains(query)
 
             val matchesCategory = when (selectedFilterMode) {
                 "STAYING" -> pet.status.contains("Đang lưu trú", ignoreCase = true)
@@ -183,55 +197,52 @@ class PetsFragment : Fragment() {
 
         currentList.clear()
         currentList.addAll(filtered)
+        binding.tvEmptyPets.visibility = if (currentList.isEmpty()) View.VISIBLE else View.GONE
         if (::adapter.isInitialized) adapter.notifyDataSetChanged()
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
     private fun showQuickBookingDialog(defaultPetName: String = "") {
-        val input = android.widget.EditText(requireContext()).apply {
+        val ctx = requireContext()
+        val repo = PawsInnRepository.getInstance(ctx)
+        val latestPets = repo.petDao.getAllPets().ifEmpty { allPets }
+
+        val input = EditText(ctx).apply {
             hint = "Nhập tên thú cưng cần đặt lưu trú"
             setText(defaultPetName)
         }
 
-        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(ctx)
             .setTitle("Đặt lưu trú theo tên")
             .setView(input)
             .setPositiveButton("Đặt lưu trú") { _, _ ->
                 val petName = input.text.toString().trim()
                 if (petName.isEmpty()) {
-                    android.widget.Toast.makeText(
-                        requireContext(),
-                        "Vui lòng nhập tên thú cưng",
-                        android.widget.Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(ctx, "Vui lòng nhập tên thú cưng", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
 
-                // 1) Tìm hồ sơ thú cưng theo tên trong allPets
-                val matched = allPets.firstOrNull {
-                    it.name.trim().equals(petName, ignoreCase = true) // đổi .name nếu field là petName
+                val matched = latestPets.firstOrNull {
+                    it.name.trim().equals(petName, ignoreCase = true)
                 }
                 if (matched == null) {
-                    android.widget.Toast.makeText(
-                        requireContext(),
-                        "Không tìm thấy hồ sơ thú cưng: $petName",
-                        android.widget.Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(ctx, "Không tìm thấy hồ sơ thú cưng: $petName", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
 
-                // 2) Tạo bản ghi đặt lưu trú với trạng thái mặc định "chờ xác nhận"
-                // TODO: gọi bookingDao.insert(...) hoặc bookingRepository.createBooking(matched)
-                android.widget.Toast.makeText(
-                    requireContext(),
+                // TODO: gọi bookingDao.insert(...) với trạng thái mặc định "chờ xác nhận"
+                Toast.makeText(
+                    ctx,
                     "Đã tạo yêu cầu đặt lưu trú cho ${matched.name} (chờ xác nhận)",
-                    android.widget.Toast.LENGTH_SHORT
+                    Toast.LENGTH_SHORT
                 ).show()
+                applyPetFilters()
             }
             .setNegativeButton("Hủy", null)
             .show()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }
