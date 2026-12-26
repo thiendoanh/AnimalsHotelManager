@@ -1,5 +1,6 @@
 package com.ute.pawsin.database
 
+import com.ute.pawsin.domain.StayStatusManager
 import android.content.Context
 import com.ute.pawsin.database.daos.*
 import com.ute.pawsin.database.room.PawsInnRoomDatabase
@@ -442,6 +443,107 @@ class PawsInnRepository private constructor(private val appContext: Context) {
         } catch (e: Exception) {
             e.printStackTrace()
             null
+        }
+    }
+    /**
+     * Cập nhật trạng thái lưu trú: Chờ xác nhận (RESERVED) / Đang lưu trú (CHECKED_IN) / Đã trả thú cưng (CHECKED_OUT).
+     * Đồng bộ atomic 3 bảng Room: bookings, rooms, pets và ghi nhật ký care_logs.
+     */
+    fun updateStayStatus(bookingId: String, newStatus: String): Pair<Boolean, String> {
+        if (!StayStatusManager.isSupportedStatus(newStatus)) {
+            return Pair(false, "Trạng thái không hợp lệ: $newStatus")
+        }
+
+        val booking = bookingDao.getBookingById(bookingId)
+            ?: return Pair(false, "Không tìm thấy hồ sơ đặt lưu trú $bookingId")
+
+        if (booking.status == newStatus) {
+            return Pair(true, "Đơn $bookingId đang ở trạng thái '${StayStatusManager.toDisplayLabel(newStatus)}'")
+        }
+
+        val room = roomDao.getRoomByCode(booking.roomCode)
+        if (newStatus == StayStatusManager.STATUS_STAYING && room != null) {
+            if (room.status == RoomStatus.MAINTENANCE) {
+                return Pair(false, "Phòng ${booking.roomCode} đang bảo trì, không thể chuyển sang Đang lưu trú!")
+            }
+            val activeOther = bookingDao.getActiveBookingForRoom(booking.roomCode)
+            if (activeOther != null && activeOther.id != booking.id) {
+                return Pair(
+                    false,
+                    "Phòng ${booking.roomCode} đang có bé ${activeOther.petName} lưu trú (${activeOther.id})!"
+                )
+            }
+        }
+
+        val label = StayStatusManager.toDisplayLabel(newStatus)
+        val petStatusLabel = StayStatusManager.toPetStatusLabel(newStatus)
+        val todayStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(System.currentTimeMillis())
+        val nowTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(System.currentTimeMillis())
+
+        return try {
+            roomDatabase.runInTransaction {
+                // 1. Cập nhật trạng thái booking
+                roomDatabase.bookingDao().updateBookingStatus(bookingId, newStatus)
+
+                // 2. Đồng bộ trạng thái phòng
+                when (newStatus) {
+                    StayStatusManager.STATUS_STAYING -> {
+                        roomDatabase.roomDao().updateRoomStatus(
+                            roomCode = booking.roomCode,
+                            status = RoomStatus.OCCUPIED,
+                            customerName = booking.customerName,
+                            petName = booking.petName,
+                            notice = "Trả: ${booking.checkOutDate.substringBefore("•").trim()} (17:00)"
+                        )
+                    }
+                    StayStatusManager.STATUS_RETURNED -> {
+                        roomDatabase.roomDao().updateRoomStatus(
+                            roomCode = booking.roomCode,
+                            status = RoomStatus.CLEANING,
+                            customerName = null,
+                            petName = null,
+                            notice = "Đã trả thú cưng • Chờ dọn dẹp"
+                        )
+                    }
+                    StayStatusManager.STATUS_PENDING -> {
+                        if (room != null && room.status == RoomStatus.OCCUPIED &&
+                            (room.currentPetName.equals(booking.petName, ignoreCase = true) ||
+                                    booking.status == StayStatusManager.STATUS_STAYING)
+                        ) {
+                            roomDatabase.roomDao().updateRoomStatus(
+                                roomCode = booking.roomCode,
+                                status = RoomStatus.AVAILABLE,
+                                customerName = null,
+                                petName = null,
+                                notice = "Sẵn sàng đón khách"
+                            )
+                        }
+                    }
+                }
+
+                // 3. Đồng bộ trạng thái thú cưng
+                val targetPetId = booking.petId ?: petDao.getPetByName(booking.petName)?.id
+                if (targetPetId != null && targetPetId > 0) {
+                    val roomForPet = if (newStatus == StayStatusManager.STATUS_STAYING) booking.roomCode else null
+                    roomDatabase.petDao().updatePetStatus(targetPetId, petStatusLabel, roomForPet)
+                }
+
+                // 4. Ghi nhật ký chuyển trạng thái
+                roomDatabase.careDao().insertCareLog(
+                    CareLogEntity(
+                        bookingId = bookingId,
+                        employeeId = 1,
+                        title = "Cập nhật trạng thái: $label",
+                        description = "Đơn $bookingId (${booking.petName} - Phòng ${booking.roomCode}) ➔ $label",
+                        time = nowTime,
+                        isCompleted = 1,
+                        recordedAt = "$todayStr $nowTime"
+                    )
+                )
+            }
+            Pair(true, "✔ Đã cập nhật $bookingId sang '$label'")
+        } catch (e: Exception) {
+            Pair(false, e.message ?: "Lỗi cập nhật trạng thái trong Room")
         }
     }
 }

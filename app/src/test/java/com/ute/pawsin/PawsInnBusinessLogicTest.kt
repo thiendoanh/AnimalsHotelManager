@@ -3,6 +3,7 @@ package com.ute.pawsin
 import com.ute.pawsin.database.room.PawsInnConverters
 import com.ute.pawsin.database.room.PawsInnRoomDatabase
 import com.ute.pawsin.domain.BookingValidationRules
+import com.ute.pawsin.domain.StayStatusManager
 import com.ute.pawsin.model.RoomStatus
 import com.ute.pawsin.ui.MediaHelper
 import java.io.File
@@ -149,5 +150,16 @@ class PawsInnBusinessLogicTest {
         for (table in expectedTables) {
             assertTrue("Missing Room table: $table", schemaText.contains("\"tableName\": \"$table\""))
         }
+    }
+
+    @Test
+    fun testStayStatusManagerLabelsAndSupport() {
+        assertEquals("Chờ xác nhận", StayStatusManager.toDisplayLabel(StayStatusManager.STATUS_PENDING))
+        assertEquals("Đang lưu trú", StayStatusManager.toDisplayLabel(StayStatusManager.STATUS_STAYING))
+        assertEquals("Đã trả thú cưng", StayStatusManager.toDisplayLabel(StayStatusManager.STATUS_RETURNED))
+        assertTrue(StayStatusManager.isSupportedStatus("RESERVED"))
+        assertTrue(StayStatusManager.isSupportedStatus("CHECKED_IN"))
+        assertTrue(StayStatusManager.isSupportedStatus("CHECKED_OUT"))
+        assertFalse(StayStatusManager.isSupportedStatus("CANCELLED"))
     }
 }

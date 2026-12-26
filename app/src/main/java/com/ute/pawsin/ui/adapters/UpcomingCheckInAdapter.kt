@@ -44,21 +44,26 @@ class UpcomingCheckInAdapter(
             tvUpcomingTime.text = "${item.roomCode} • ${item.dateTime}"
             tvUpcomingStatus.text = item.status
 
-            when {
-                item.rawStatus == "CHECKED_IN" -> {
+            when (item.rawStatus) {
+                "CHECKED_IN" -> {
                     root.background = ContextCompat.getDrawable(ctx, R.drawable.bg_card_room_occupied)
                     tvUpcomingStatus.background = ContextCompat.getDrawable(ctx, R.drawable.bg_pill_orange)
                     tvUpcomingStatus.setTextColor(ContextCompat.getColor(ctx, R.color.white))
                 }
-                item.rawStatus == "RESERVED" -> {
+                "RESERVED" -> {
                     root.background = ContextCompat.getDrawable(ctx, R.drawable.bg_card_room_available)
-                    tvUpcomingStatus.background = ContextCompat.getDrawable(ctx, R.drawable.bg_pill_green)
+                    tvUpcomingStatus.background = ContextCompat.getDrawable(ctx, R.drawable.bg_pill_gold)
                     tvUpcomingStatus.setTextColor(ContextCompat.getColor(ctx, R.color.white))
                 }
-                else -> {
+                "CHECKED_OUT" -> {
                     root.background = ContextCompat.getDrawable(ctx, R.drawable.bg_card_white)
                     tvUpcomingStatus.background = ContextCompat.getDrawable(ctx, R.drawable.bg_pill_blue_light)
                     tvUpcomingStatus.setTextColor(ContextCompat.getColor(ctx, R.color.status_blue))
+                }
+                else -> {
+                    root.background = ContextCompat.getDrawable(ctx, R.drawable.bg_card_white)
+                    tvUpcomingStatus.background = ContextCompat.getDrawable(ctx, R.drawable.bg_pill_gray_light)
+                    tvUpcomingStatus.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary))
                 }
             }
 
