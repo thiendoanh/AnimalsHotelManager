@@ -1,5 +1,6 @@
 package com.ute.pawsin.ui.schedule
 
+import com.ute.pawsin.domain.StayStatusManager
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -80,7 +81,7 @@ class ScheduleFragment : Fragment() {
     private fun loadScheduleItems() {
         val repo = PawsInnRepository.getInstance(requireContext())
         val allBookings = repo.bookingDao.getAllBookings().filter {
-            it.status == "CHECKED_IN" || it.status == "RESERVED"
+            StayStatusManager.isSupportedStatus(it.status)
         }
 
         val filtered = if (selectedRoomFilter == "ALL") {
@@ -90,77 +91,80 @@ class ScheduleFragment : Fragment() {
         }
 
         val upcomingList = filtered.map { booking ->
-            val statusLabel = when (booking.status) {
-                "CHECKED_IN" -> "Đang lưu trú"
-                "RESERVED" -> "Đặt trước"
-                else -> "Hoàn thành"
-            }
             UpcomingItem(
                 bookingId = booking.id,
                 petName = "${booking.petName} • ${booking.customerName}",
                 roomCode = "Phòng ${booking.roomCode}",
                 dateTime = "${booking.checkInDate} ➔ ${booking.checkOutDate}",
-                status = statusLabel,
+                status = StayStatusManager.toDisplayLabel(booking.status),
                 rawStatus = booking.status,
                 isCat = booking.roomCode == "P101" || booking.roomCode == "P104"
             )
         }
 
-        binding.tvUpcomingCountBadge.text = "${upcomingList.size} lịch hẹn"
-        val firstActive = filtered.firstOrNull()
-        if (firstActive != null) {
-            binding.tvCalendarBannerText.text =
-                "🐾 ${firstActive.checkInDate.substringBefore("•").trim()}: ${firstActive.petName} (${firstActive.roomCode})"
-        } else {
-            binding.tvCalendarBannerText.text = "🐾 Không có lịch đặt cho bộ lọc hiện tại"
-        }
+        val pendingCnt = filtered.count { it.status == StayStatusManager.STATUS_PENDING }
+        val stayingCnt = filtered.count { it.status == StayStatusManager.STATUS_STAYING }
+        val returnedCnt = filtered.count { it.status == StayStatusManager.STATUS_RETURNED }
+        binding.tvUpcomingCountBadge.text = "${upcomingList.size} đơn"
+        binding.tvCalendarBannerText.text =
+            "🐾 Chờ xác nhận: $pendingCnt • Đang lưu trú: $stayingCnt • Đã trả: $returnedCnt"
 
         val adapter = UpcomingCheckInAdapter(upcomingList) { item ->
-            val roomCode = item.roomCode.replace("Phòng ", "").trim()
-            if (item.rawStatus == "CHECKED_IN") {
-                val intent = Intent(requireContext(), RoomDetailActivity::class.java).apply {
-                    putExtra("room_code", roomCode)
-                }
-                startActivity(intent)
-            } else {
-                // RESERVED booking -> Allow Check-in directly (RESERVED -> CHECKED_IN) OR Cancel!
-                val room = repo.roomDao.getRoomByCode(roomCode)
-                AlertDialog.Builder(requireContext())
-                    .setTitle("Lịch đặt trước ${item.bookingId}")
-                    .setMessage(
-                        "• Thú cưng & Chủ: ${item.petName}\n" +
-                        "• ${item.roomCode}\n" +
-                        "• Thời gian: ${item.dateTime}\n" +
-                        "• Trạng thái phòng hiện tại: ${room?.status?.name ?: "AVAILABLE"}"
-                    )
-                    .setPositiveButton("✔ Nhận phòng ngay") { _, _ ->
-                        if (room != null && room.status != RoomStatus.AVAILABLE) {
-                            Toast.makeText(
-                                requireContext(),
-                                "⚠ Phòng $roomCode hiện chưa trống (${room.status.name}). Vui lòng trả/dọn phòng trước!",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        } else {
-                            val intent = Intent(requireContext(), CheckInActivity::class.java).apply {
-                                putExtra("room_code", roomCode)
-                                putExtra("room_type", room?.typeName ?: "Deluxe")
-                                putExtra("reserved_booking_id", item.bookingId)
-                            }
-                            startActivity(intent)
-                        }
-                    }
-                    .setNeutralButton("✖ Hủy lịch đặt") { _, _ ->
-                        repo.bookingDao.updateBookingStatus(item.bookingId, "CANCELLED")
-                        Toast.makeText(requireContext(), "Đã hủy lịch đặt ${item.bookingId}", Toast.LENGTH_SHORT).show()
-                        loadScheduleItems()
-                    }
-                    .setNegativeButton("Đóng", null)
-                    .show()
-            }
+            showUpdateStayStatusDialog(repo, item)
         }
 
         binding.rvUpcomingCheckIns.layoutManager = LinearLayoutManager(requireContext())
         binding.rvUpcomingCheckIns.adapter = adapter
+    }
+
+    private fun showUpdateStayStatusDialog(repo: PawsInnRepository, item: UpcomingItem) {
+        val roomCode = item.roomCode.replace("Phòng ", "").trim()
+        val options = StayStatusManager.allOptions
+        val labels = options.map { (_, label) ->
+            when (label) {
+                "Chờ xác nhận" -> "⏳ Chờ xác nhận"
+                "Đang lưu trú" -> "🏨 Đang lưu trú"
+                else -> "✅ Đã trả thú cưng"
+            }
+        }.toTypedArray()
+
+        var selectedIdx = options.indexOfFirst { it.first == item.rawStatus }.coerceAtLeast(0)
+
+        val builder = AlertDialog.Builder(requireContext())
+            .setTitle("Cập nhật trạng thái (${item.bookingId})")
+            .setSingleChoiceItems(labels, selectedIdx) { _, which ->
+                selectedIdx = which
+            }
+            .setPositiveButton("Lưu trạng thái") { _, _ ->
+                val newStatus = options[selectedIdx].first
+                val (ok, msg) = repo.updateStayStatus(item.bookingId, newStatus)
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
+                if (ok) loadScheduleItems()
+            }
+            .setNegativeButton("Đóng", null)
+
+        if (item.rawStatus == StayStatusManager.STATUS_STAYING) {
+            builder.setNeutralButton("Xem phòng $roomCode") { _, _ ->
+                startActivity(Intent(requireContext(), RoomDetailActivity::class.java).apply {
+                    putExtra("room_code", roomCode)
+                })
+            }
+        } else if (item.rawStatus == StayStatusManager.STATUS_PENDING) {
+            builder.setNeutralButton("Nhận phòng chi tiết") { _, _ ->
+                val room = repo.roomDao.getRoomByCode(roomCode)
+                if (room != null && room.status != RoomStatus.AVAILABLE) {
+                    Toast.makeText(requireContext(), "⚠ Phòng $roomCode hiện chưa trống!", Toast.LENGTH_LONG).show()
+                } else {
+                    startActivity(Intent(requireContext(), CheckInActivity::class.java).apply {
+                        putExtra("room_code", roomCode)
+                        putExtra("room_type", room?.typeName ?: "Deluxe")
+                        putExtra("reserved_booking_id", item.bookingId)
+                    })
+                }
+            }
+        }
+
+        builder.show()
     }
 
     override fun onDestroyView() {
