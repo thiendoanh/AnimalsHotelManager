@@ -18,6 +18,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import com.ute.pawsin.domain.BookingValidationRules
 
 class CreateBookingActivity : AppCompatActivity() {
 
@@ -183,6 +184,18 @@ class CreateBookingActivity : AppCompatActivity() {
 
             if (room == null || cust == null) {
                 Toast.makeText(this, "Vui lòng chọn đầy đủ khách hàng và phòng!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val loiDatPhong = BookingValidationRules.validateBookingProfile(
+                ownerName = cust.name,
+                ownerPhone = cust.phone,
+                petName = pet?.name,
+                roomCode = room.code,
+                nightsCount = nightsCount
+            )
+            if (loiDatPhong != null) {
+                Toast.makeText(this, loiDatPhong, Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
 
