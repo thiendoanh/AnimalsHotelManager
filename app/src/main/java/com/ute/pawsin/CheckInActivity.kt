@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import com.ute.pawsin.database.PawsInnRepository
 import com.ute.pawsin.databinding.ActivityCheckInBinding
+import com.ute.pawsin.domain.BookingValidationRules
 import com.ute.pawsin.model.Booking
 import com.ute.pawsin.ui.MediaHelper
 
@@ -133,13 +134,38 @@ class CheckInActivity : AppCompatActivity() {
 
         // Confirm Check-In with Strict Input Validation
         binding.btnConfirmCheckIn.setOnClickListener {
-            val customerName = binding.etCustomerName.text.toString().trim()
-            val customerPhone = binding.etCustomerPhone.text.toString().trim()
-            val petName = binding.etPetName.text.toString().trim()
-            val petBreed = binding.etPetBreed.text.toString().trim()
-            val weightText = binding.etPetWeight.text.toString().trim()
-            val dietNotes = binding.etDietNotes.text.toString().trim()
-            val allergyNotes = binding.etAllergyNotes.text.toString().trim()
+            val weightVal = weightText.toDoubleOrNull()
+            val loiHoSo = BookingValidationRules.validateHoSoLuuTru(
+                tenChuNuoi = customerName,
+                soDienThoai = customerPhone,
+                tenThuCung = petName,
+                canNangKg = weightVal,
+                soNgayLuuTru = daysCount,
+                daXacNhanDiUng = binding.cbConfirmAllergy.isChecked
+            )
+            if (loiHoSo != null) {
+                val (field, message) = loiHoSo
+                when (field) {
+                    "ownerName" -> {
+                        binding.etCustomerName.error = message
+                        binding.etCustomerName.requestFocus()
+                    }
+                    "phone" -> {
+                        binding.etCustomerPhone.error = message
+                        binding.etCustomerPhone.requestFocus()
+                    }
+                    "petName" -> {
+                        binding.etPetName.error = message
+                        binding.etPetName.requestFocus()
+                    }
+                    "weight" -> {
+                        binding.etPetWeight.error = message
+                        binding.etPetWeight.requestFocus()
+                    }
+                    else -> Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                }
+                return@setOnClickListener
+            }
 
             if (customerName.length < 2) {
                 binding.etCustomerName.error = "Nhập họ tên chủ nuôi hợp lệ"
@@ -166,41 +192,6 @@ class CheckInActivity : AppCompatActivity() {
                     Toast.LENGTH_LONG
                 ).show()
                 return@setOnClickListener
-            }
-
-            val staffName = getSharedPreferences("pawsinn_prefs", MODE_PRIVATE)
-                .getString("staff_name", "Hoàng Minh") ?: "Hoàng Minh"
-
-            val (success, msgOrBookingId) = repo.checkInTransaction(
-                roomCode = roomCode,
-                customerName = customerName,
-                customerPhone = customerPhone,
-                petName = petName,
-                species = selectedSpecies,
-                breed = petBreed,
-                weightKg = weightVal,
-                dietNotes = dietNotes,
-                allergyWarning = allergyNotes.ifEmpty { null },
-                daysCount = daysCount,
-                hasSpa = binding.cbSpaAddon.isChecked,
-                existingBookingId = linkedReservedBookingId,
-                staffName = staffName
-            )
-
-            if (success) {
-                val modeMsg = if (linkedReservedBookingId != null) {
-                    "✔ Chuyển tiếp Booking $msgOrBookingId ➔ CHECKED_IN tại phòng $roomCode!"
-                } else {
-                    "✔ Nhận phòng $roomCode thành công cho bé $petName ($msgOrBookingId)!"
-                }
-                Toast.makeText(this, modeMsg, Toast.LENGTH_LONG).show()
-                val intent = Intent(this, RoomDetailActivity::class.java).apply {
-                    putExtra("room_code", roomCode)
-                }
-                startActivity(intent)
-                finish()
-            } else {
-                Toast.makeText(this, "❌ $msgOrBookingId", Toast.LENGTH_LONG).show()
             }
         }
     }
